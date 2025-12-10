@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stranger Things | Hawkins AV Club</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=ITC+Benguiat&family=Roboto:wght@300;400;700;900&display=swap');
+
+        :root {
+            --primary-red: #e50914;
+            --upside-blue: #2563eb;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            overflow-x: hidden;
+            background-color: black;
+        }
+
+        .font-serif-st {
+            font-family: 'ITC Benguiat', serif;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
+            40%, 60% { transform: translate3d(8px, 0, 0); }
+        }
+
+        .animate-shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        .animate-float {
+            animation: float 10s ease-in-out infinite;
+        }
+
+        .animate-spin-slow {
+            animation: spin-slow 20s linear infinite;
+        }
+
+        /* Utility Classes */
+        .text-shadow-red { text-shadow: 0 0 20px rgba(229, 9, 20, 0.8); }
+        .text-shadow-blue { text-shadow: 0 0 20px rgba(37, 99, 235, 0.8); }
+        
+        .crt-overlay {
+            background: linear-gradient(rgba(18,16,16,0) 50%, rgba(0,0,0,0.1) 50%), 
+                        linear-gradient(90deg, rgba(255,0,0,0.03), rgba(0,255,0,0.01), rgba(0,0,255,0.03));
+            background-size: 100% 4px, 6px 100%;
+        }
+
+        /* Loading Screen */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: black;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease;
+        }
+    </style>
+</head>
+<body class="text-white transition-colors duration-1000" id="main-body">
+
+    <!-- Loading Screen -->
+    <div id="loader">
+        <h1 class="text-6xl md:text-8xl font-black tracking-tighter text-red-600 animate-pulse font-serif-st text-shadow-red text-center">
+            STRANGER<br>THINGS
+        </h1>
+        <div class="mt-8 h-1 w-48 bg-gray-900 rounded overflow-hidden">
+            <div class="h-full bg-red-600 animate-pulse w-full"></div>
+        </div>
+    </div>
+
+    <!-- FX Overlays -->
+    <div class="fixed inset-0 pointer-events-none z-[100] crt-overlay"></div>
+    <div class="fixed inset-0 pointer-events-none z-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')]"></div>
+    
+    <!-- Upside Down FX Container (Hidden by default) -->
+    <div id="upside-down-fx" class="hidden">
+        <div class="fixed inset-0 pointer-events-none z-0 opacity-30 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')] animate-spin-slow"></div>
+        <div class="fixed inset-0 pointer-events-none z-0 bg-[url('https://www.transparenttextures.com/patterns/snow.png')] opacity-10 animate-float"></div>
+        <div id="flashlight" class="fixed inset-0 pointer-events-none z-[5] bg-black transition-opacity duration-100"></div>
+    </div>
+
+    <!-- Nav -->
+    <nav id="navbar" class="sticky top-0 z-50 backdrop-blur-md border-b border-white/10 bg-black/80 transition-colors duration-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-2 cursor-pointer hover:opacity-80">
+                    <i data-lucide="tv" id="logo-icon" class="w-8 h-8 text-red-600 transition-colors"></i>
+                    <span id="logo-text" class="font-bold text-xl tracking-widest font-serif-st hidden md:block text-shadow-red transition-all">
+                        HAWKINS AV CLUB
+                    </span>
+                </div>
+
+                <!-- Christmas Lights -->
+                <div class="hidden md:flex justify-center gap-4">
+                    <div class="flex flex-col items-center animate-pulse"><div class="w-3 h-3 rounded-full bg-red-500 shadow-[0_0_10px_red]"></div><span class="font-serif-st opacity-80">R</span></div>
+                    <div class="flex flex-col items-center animate-pulse delay-100"><div class="w-3 h-3 rounded-full bg-blue-500 shadow-[0_0_10px_blue]"></div><span class="font-serif-st opacity-80">U</span></div>
+                    <div class="flex flex-col items-center animate-pulse delay-200"><div class="w-3 h-3 rounded-full bg-yellow-500 shadow-[0_0_10px_yellow]"></div><span class="font-serif-st opacity-80">N</span></div>
+                </div>
+
+                <button onclick="toggleUpsideDown()" id="theme-btn" class="px-4 py-1 rounded-full border border-red-600 text-red-500 hover:bg-red-600 hover:text-white transition-all flex items-center gap-2 text-xs font-bold tracking-wider relative z-50">
+                    <i data-lucide="skull" class="w-4 h-4"></i>
+                    <span id="theme-btn-text">ENTER UPSIDE DOWN</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <div id="hero-bg" class="relative py-16 px-4 text-center transition-colors duration-700 bg-gradient-to-b from-red-900 to-black">
+        <h1 id="season-title" class="text-5xl md:text-8xl font-black mb-4 tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-red-500 to-red-900 font-serif-st filter drop-shadow-[0_0_15px_rgba(220,38,38,0.8)]">
+            SEASON 1
+        </h1>
+        <p id="season-tagline" class="text-lg md:text-xl text-gray-300 max-w-2xl mx-auto tracking-widest mb-8 font-light uppercase border-t border-b border-gray-700 py-2 relative z-10">
+            The Vanishing of Will Byers
+        </p>
+
+        <!-- Season Selector -->
+        <div id="season-buttons" class="flex flex-wrap justify-center gap-3 mt-8 z-10 relative">
+            <!-- Buttons generated by JS -->
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16 items-start">
+            
+            <!-- Left: Info -->
+            <div class="space-y-8">
+                <!-- Metadata -->
+                <div class="flex flex-wrap items-center gap-4 mb-4">
+                    <div id="season-icon-box" class="p-3 rounded-full bg-red-900 shadow-lg shadow-red-900/50 text-white">
+                        <i data-lucide="radio" class="w-6 h-6"></i>
+                    </div>
+                    <span id="season-year" class="text-gray-300 font-mono border border-gray-700 px-3 py-1 rounded bg-black/50">1983</span>
+                    <span id="season-ep-count" class="text-gray-300 font-mono border border-gray-700 px-3 py-1 rounded bg-black/50">8 EPISODES</span>
+                </div>
+
+                <!-- Plot -->
+                <div>
+                    <h2 class="text-3xl font-bold font-serif-st mb-4 text-gray-100 flex items-center gap-2">
+                        <i data-lucide="star" class="w-6 h-6 text-red-500 accent-icon"></i> Kahani (Story)
+                    </h2>
+                    <p id="season-plot" class="text-lg text-gray-300 leading-relaxed border-l-4 border-gray-700 pl-6 py-1">
+                        Plot loading...
+                    </p>
+                </div>
+
+                <!-- Episodes Toggle -->
+                <div class="bg-gray-900/40 p-1 rounded-xl border border-gray-800">
+                    <button onclick="toggleEpisodes()" class="w-full text-left p-4 rounded-lg flex items-center justify-between hover:bg-gray-800/50 transition-colors">
+                        <span class="font-bold uppercase tracking-widest flex items-center gap-3">
+                            <i data-lucide="list" class="w-4 h-4 text-red-500 accent-icon"></i> Episodes List
+                        </span>
+                        <span id="ep-arrow">▼</span>
+                    </button>
+                    <ul id="episodes-list" class="hidden space-y-3 p-4 pt-2 border-t border-gray-800 mt-2">
+                        <!-- Episodes generated by JS -->
+                    </ul>
+                </div>
+
+                <!-- Info Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-gray-900/50 p-5 rounded-xl border border-gray-800">
+                        <h3 class="text-gray-500 font-bold uppercase text-xs tracking-widest mb-2 flex items-center gap-2">
+                            <i data-lucide="skull" class="w-3 h-3"></i> Threat Level
+                        </h3>
+                        <p id="season-villain" class="text-2xl font-serif-st text-red-500 accent-text">Demogorgon</p>
+                    </div>
+                    
+                    <div class="bg-gray-900/50 p-5 rounded-xl border border-gray-800">
+                        <h3 class="text-gray-500 font-bold uppercase text-xs tracking-widest mb-2 flex items-center gap-2">
+                            <i data-lucide="zap" class="w-3 h-3"></i> Did You Know?
+                        </h3>
+                        <p id="season-trivia" class="text-sm text-gray-300 italic mb-3">...</p>
+                        <button onclick="openTrivia()" id="quiz-btn" class="w-full py-2 rounded text-xs font-bold uppercase tracking-widest bg-red-600 hover:bg-red-700 text-white transition-colors">
+                            Take Quiz
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Trailer -->
+            <div class="relative lg:sticky lg:top-24">
+                <div id="trailer-container" class="relative bg-gray-900 aspect-video rounded-xl flex items-center justify-center border border-gray-800 overflow-hidden cursor-pointer shadow-2xl group" onclick="playTrailer()">
+                    <!-- Placeholder -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60"></div>
+                    <div class="text-center z-10">
+                        <div id="play-btn-circle" class="w-20 h-20 mx-auto mb-6 rounded-full flex items-center justify-center border-4 border-red-600 text-red-600 bg-black/50 backdrop-blur-sm group-hover:scale-110 transition-transform">
+                            <i data-lucide="play" class="w-8 h-8 ml-1 fill-current"></i>
+                        </div>
+                        <p class="font-serif-st text-3xl drop-shadow-md text-white mb-2">Watch Trailer</p>
+                    </div>
+                </div>
+                <!-- Actual iframe container (hidden initially) -->
+                <div id="video-frame" class="hidden relative bg-black aspect-video rounded-xl border border-gray-800 shadow-2xl z-20"></div>
+            </div>
+        </div>
+
+        <!-- Characters Grid -->
+        <div class="mb-20">
+            <h2 class="text-3xl md:text-4xl font-bold font-serif-st mb-10 flex items-center gap-3">
+                <i data-lucide="users" class="text-red-500 accent-icon"></i> The Party
+            </h2>
+            <div id="characters-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Characters generated by JS -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Trivia Modal -->
+    <div id="trivia-modal" class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/90 hidden backdrop-blur-sm">
+        <div id="trivia-box" class="bg-gray-900 border-2 border-red-600 p-8 rounded-lg max-w-md w-full relative shadow-[0_0_30px_rgba(220,38,38,0.5)]">
+            <button onclick="closeTrivia()" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i data-lucide="x"></i></button>
+            <h3 class="text-2xl font-serif-st text-red-500 mb-6 flex items-center gap-2 accent-text">TRIVIA TIME</h3>
+            <p id="quiz-question" class="text-xl text-white mb-6 font-bold">?</p>
+            <div id="quiz-options" class="space-y-3"></div>
+            <p id="quiz-result" class="mt-6 text-center font-bold uppercase tracking-widest hidden"></p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800 bg-black py-12 text-center mt-12 relative z-10">
+        <p class="font-serif-st text-3xl text-red-600 mb-6 tracking-widest font-black text-shadow-red" id="footer-logo">STRANGER THINGS</p>
+        <p class="text-gray-700 text-xs uppercase tracking-widest">Made for fans, by fans. &copy; 2025.</p>
+    </footer>
+
+    <!-- JavaScript Data and Logic -->
+    <script>
+        // --- DATA ---
+        const seasonsData = [
+            {
+                id: 1,
+                title: "Season 1",
+                year: "1983",
+                tagline: "The Vanishing of Will Byers",
+                plot: "Hawkins, Indiana mein sab kuch normal tha jab tak Will Byers achanak gayab nahi ho gaya. Uske doston ko milti hai ek ladki jiska naam hai Eleven, jiske paas telekinetic powers hain. Will ko dhundne ke liye wo 'Upside Down' namak ek doosri duniya ka darwaza khol dete hain.",
+                villain: "Demogorgon",
+                episodesCount: 8,
+                color: "from-red-900 to-black",
+                trailerId: "b9EkMc79ZSU",
+                trivia: "Duffer Brothers ne pehle is show ka naam 'Montauk' rakha tha.",
+                episodeList: ["Chapter One: The Vanishing of Will Byers", "Chapter Two: The Weirdo on Maple Street", "Chapter Three: Holly, Jolly", "Chapter Four: The Body", "Chapter Five: The Flea and the Acrobat", "Chapter Six: The Monster", "Chapter Seven: The Bathtub", "Chapter Eight: The Upside Down"],
+                seasonCharacters: [
+                    { name: "Eleven", role: "The Mage", quote: "Friends don't lie.", imgColor: "bg-pink-900" },
+                    { name: "Mike Wheeler", role: "The Paladin", quote: "We're not kids anymore.", imgColor: "bg-blue-900" },
+                    { name: "Joyce Byers", role: "The Mom", quote: "I don't care if anyone believes me!", imgColor: "bg-orange-800" },
+                    { name: "Jim Hopper", role: "The Chief", quote: "Mornings are for coffee.", imgColor: "bg-yellow-900" },
+                    { name: "Dustin", role: "The Bard", quote: "She's our friend and she's crazy!", imgColor: "bg-green-900" },
+                    { name: "Lucas", role: "The Ranger", quote: "It's a monster from another dimension.", imgColor: "bg-red-900" },
+                    { name: "Nancy", role: "Investigator", quote: "I want to kill the monster.", imgColor: "bg-purple-800" },
+                    { name: "Jonathan", role: "The Outsider", quote: "You shouldn't like things just because people tell you to.", imgColor: "bg-gray-800" }
+                ],
+                quiz: { question: "Eleven ko waffles pasand hain, lekin kaunse brand ke?", options: ["Pancakes", "Eggo", "Toast", "Waffles R Us"], answer: "Eggo" }
+            },
+            {
+                id: 2,
+                title: "Season 2",
+                year: "1984",
+                tagline: "The Gate is Still Open",
+                plot: "Will wapas aa gaya hai, lekin wo apne saath Upside Down ka kuch hissa lekar aaya hai. Ek bada khatra, 'The Mind Flayer', Hawkins par mandra raha hai. Naye log aate hain - Max aur Billy. Eleven ko apne past ke baare mein aur pata chalta hai.",
+                villain: "Mind Flayer",
+                episodesCount: 9,
+                color: "from-purple-900 to-black",
+                trailerId: "R1ZXOOLMJ8s",
+                trivia: "Is season mein Bob Newby fan favorite ban gaya tha.",
+                episodeList: ["Chapter One: MADMAX", "Chapter Two: Trick or Treat, Freak", "Chapter Three: The Pollywog", "Chapter Four: Will the Wise", "Chapter Five: Dig Dug", "Chapter Six: The Spy", "Chapter Seven: The Lost Sister", "Chapter Eight: The Mind Flayer", "Chapter Nine: The Gate"],
+                seasonCharacters: [
+                    { name: "Will Byers", role: "The Spy", quote: "I felt it everywhere.", imgColor: "bg-purple-900" },
+                    { name: "Max Mayfield", role: "The Zoomer", quote: "It's just 'Max'.", imgColor: "bg-red-700" },
+                    { name: "Steve", role: "Babysitter", quote: "I may be a pretty shitty boyfriend.", imgColor: "bg-indigo-900" },
+                    { name: "Dustin", role: "The Bard", quote: "Grrrrr!", imgColor: "bg-green-900" },
+                    { name: "Eleven", role: "The Mage", quote: "Bitchin'.", imgColor: "bg-pink-900" },
+                    { name: "Bob Newby", role: "Superhero", quote: "Easy-peasy.", imgColor: "bg-yellow-800" },
+                    { name: "Billy", role: "Antagonist", quote: "Don't whine, it's not a good look.", imgColor: "bg-gray-700" },
+                    { name: "Lucas", role: "The Ranger", quote: "Totally tubular.", imgColor: "bg-orange-900" }
+                ],
+                quiz: { question: "Dustin ne apne pet Demodog ka naam kya rakha tha?", options: ["Dart", "Spike", "Fang", "Rex"], answer: "Dart" }
+            },
+            {
+                id: 3,
+                title: "Season 3",
+                year: "1985",
+                tagline: "One Summer Can Change Everything",
+                plot: "Bachhe ab bade ho rahe hain. Starcourt Mall naya hangout spot hai. Lekin Russians chupke se Hawkins mein ek secret base bana rahe hain taaki Gate dubara khul sake. Mind Flayer ek naye, bhayanak roop mein wapas aata hai.",
+                villain: "Meat Flayer",
+                episodesCount: 8,
+                color: "from-blue-900 to-black",
+                trailerId: "XcnHOQ-cHa0",
+                trivia: "Starcourt Mall ka set ek real abandoned mall mein banaya gaya tha.",
+                episodeList: ["Chapter One: Suzie, Do You Copy?", "Chapter Two: The Mall Rats", "Chapter Three: The Case of the Missing Lifeguard", "Chapter Four: The Sauna Test", "Chapter Five: The Flayed", "Chapter Six: E Pluribus Unum", "Chapter Seven: The Bite", "Chapter Eight: The Battle of Starcourt"],
+                seasonCharacters: [
+                    { name: "Robin", role: "Alternative", quote: "You suck!", imgColor: "bg-teal-700" },
+                    { name: "Steve", role: "Scoops Ahoy", quote: "Ahoy ladies!", imgColor: "bg-blue-600" },
+                    { name: "Billy", role: "The Flayed", quote: "I built this for you.", imgColor: "bg-red-900" },
+                    { name: "Eleven", role: "The Mage", quote: "I dump your ass.", imgColor: "bg-yellow-600" },
+                    { name: "Erica", role: "Capitalist", quote: "You can't spell America without Erica.", imgColor: "bg-pink-600" },
+                    { name: "Hopper", role: "The Chief", quote: "Keep the door open 3 inches.", imgColor: "bg-green-800" },
+                    { name: "Mike", role: "The Paladin", quote: "We're not kids anymore.", imgColor: "bg-purple-900" },
+                    { name: "Alexei", role: "Scientist", quote: "Cherry Slurpee.", imgColor: "bg-red-500" }
+                ],
+                quiz: { question: "Steve aur Robin kis dukaan par kaam karte the?", options: ["The Gap", "Scoops Ahoy", "Hot Dog on a Stick", "RadioShack"], answer: "Scoops Ahoy" }
+            },
+            {
+                id: 4,
+                title: "Season 4",
+                year: "1986",
+                tagline: "Every Ending Has A Beginning",
+                plot: "Group ab alag alag jagah hai - Hawkins, California aur Russia. Ek naya powerful dushman 'Vecna' teens ko target kar raha hai. Eleven ko apni powers wapas paane ke liye ek naye safar par jana padta hai. Hopper Russia ki jail mein phasa hai.",
+                villain: "Vecna",
+                episodesCount: 9,
+                color: "from-red-800 to-black",
+                trailerId: "yQEondeGvKo",
+                trivia: "Vecna ka makeup karne mein har roz 7-8 ghante lagte the.",
+                episodeList: ["Chapter One: The Hellfire Club", "Chapter Two: Vecna's Curse", "Chapter Three: The Monster and the Superhero", "Chapter Four: Dear Billy", "Chapter Five: The Nina Project", "Chapter Six: The Dive", "Chapter Seven: The Massacre at Hawkins Lab", "Chapter Eight: Papa", "Chapter Nine: The Piggyback"],
+                seasonCharacters: [
+                    { name: "Eddie", role: "Dungeon Master", quote: "This is music!", imgColor: "bg-gray-800" },
+                    { name: "Max", role: "The Target", quote: "I'm still here.", imgColor: "bg-orange-700" },
+                    { name: "Vecna", role: "Dark Wizard", quote: "Your suffering is almost at an end.", imgColor: "bg-red-950" },
+                    { name: "Argyle", role: "Pizza Guy", quote: "Try before you deny.", imgColor: "bg-yellow-500" },
+                    { name: "Eleven", role: "Superhero", quote: "I am the monster.", imgColor: "bg-gray-200" },
+                    { name: "Hopper", role: "The Prisoner", quote: "I am going to become the ant.", imgColor: "bg-blue-900" },
+                    { name: "Robin", role: "The Brains", quote: "We're all going to die.", imgColor: "bg-green-700" },
+                    { name: "Murray", role: "Black Belt", quote: "My fingers are like arrows!", imgColor: "bg-yellow-700" }
+                ],
+                quiz: { question: "Max ko Vecna se bachaane ke liye kaunsa gaana bajaya gaya tha?", options: ["Africa", "Master of Puppets", "Running Up That Hill", "Material Girl"], answer: "Running Up That Hill" }
+            },
+            {
+                id: 5,
+                title: "Season 5",
+                year: "Coming Soon",
+                tagline: "The Final Chapter",
+                plot: "Yeh final showdown hoga. Hawkins ab Upside Down ke saath merge ho raha hai. Will ka connection Vecna ke saath crucial hoga. Kya Eleven aur uske dost Hawkins ko bacha payenge? Intezaar jari hai...",
+                villain: "The Ultimate Evil",
+                episodesCount: "TBA",
+                color: "from-gray-900 to-black",
+                trailerId: "sj9J2ecsSpo", // Teaser/Concept
+                trivia: "Will Byers is season mein story ka central focus hoga.",
+                episodeList: ["Chapter One: The Crawl", "Chapter Two: TBA", "Chapter Three: TBA", "Chapter Four: TBA", "Chapter Five: TBA", "Chapter Six: TBA", "Chapter Seven: TBA", "Chapter Eight: TBA"],
+                seasonCharacters: [
+                    { name: "Will Byers", role: "The Focus", quote: "It's not over.", imgColor: "bg-purple-900" },
+                    { name: "Eleven", role: "Final Weapon", quote: "I'm ready.", imgColor: "bg-pink-900" },
+                    { name: "Mike", role: "The Leader", quote: "We stick together.", imgColor: "bg-blue-900" },
+                    { name: "Nancy", role: "Gunslinger", quote: "We finish this.", imgColor: "bg-purple-800" },
+                    { name: "Jonathan", role: "Protector", quote: "I'm not letting him take you.", imgColor: "bg-gray-700" },
+                    { name: "Hopper", role: "The Chief", quote: "...", imgColor: "bg-green-900" },
+                    { name: "Joyce", role: "The Mom", quote: "...", imgColor: "bg-yellow-900" },
+                    { name: "Vecna", role: "The End", quote: "...", imgColor: "bg-red-900" }
+                ],
+                quiz: { question: "Episode 1 ka title kya reveal kiya gaya hai?", options: ["The End", "The Crawl", "The Beginning", "The Rescue"], answer: "The Crawl" }
+            }
+        ];
+
+        // --- STATE ---
+        let currentSeason = seasonsData[0];
+        let isUpsideDown = false;
+
+        // --- DOM ELEMENTS ---
+        const body = document.getElementById('main-body');
+        const heroBg = document.getElementById('hero-bg');
+        const seasonTitle = document.getElementById('season-title');
+        const seasonTagline = document.getElementById('season-tagline');
+        const seasonButtonsContainer = document.getElementById('season-buttons');
+        const upsideDownFx = document.getElementById('upside-down-fx');
+        const flashlight = document.getElementById('flashlight');
+        const navBar = document.getElementById('navbar');
+        const logoIcon = document.getElementById('logo-icon');
+        const logoText = document.getElementById('logo-text');
+        const themeBtn = document.getElementById('theme-btn');
+        const themeBtnText = document.getElementById('theme-btn-text');
+        
+        // --- INITIALIZATION ---
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => document.getElementById('loader').remove(), 1000);
+            }, 2000);
+            renderApp();
+        });
+
+        // --- RENDER FUNCTIONS ---
+        function renderApp() {
+            renderHero();
+            renderContent();
+            renderCharacters();
+            renderTheme();
+            lucide.createIcons();
+        }
+
+        function renderHero() {
+            seasonTitle.innerText = currentSeason.title.toUpperCase();
+            seasonTagline.innerText = currentSeason.tagline;
+            
+            // Background Gradient
+            heroBg.className = `relative py-16 px-4 text-center transition-colors duration-700 bg-gradient-to-b ${isUpsideDown ? 'from-blue-900 via-gray-900 to-transparent' : currentSeason.color}`;
+
+            // Buttons
+            seasonButtonsContainer.innerHTML = seasonsData.map(s => {
+                const isActive = s.id === currentSeason.id;
+                let btnClass = "px-4 py-2 rounded-md font-bold text-xs md:text-sm tracking-wider uppercase transition-all duration-300 border ";
+                
+                if (isActive) {
+                    btnClass += isUpsideDown 
+                        ? 'bg-blue-600 border-blue-400 text-white shadow-[0_0_20px_blue]' 
+                        : 'bg-red-600 border-red-500 text-white shadow-[0_0_20px_red]';
+                } else {
+                    btnClass += 'bg-black/50 border-gray-700 text-gray-400 hover:bg-gray-800 hover:text-white';
+                }
+
+                return `<button onclick="setSeason(${s.id})" class="${btnClass}">${s.title}</button>`;
+            }).join('');
+        }
+
+        function renderContent() {
+            document.getElementById('season-year').innerText = currentSeason.year;
+            document.getElementById('season-ep-count').innerText = currentSeason.episodesCount === "TBA" ? "COMING SOON" : `${currentSeason.episodesCount} EPISODES`;
+            document.getElementById('season-plot').innerText = currentSeason.plot;
+            document.getElementById('season-villain').innerText = currentSeason.villain;
+            document.getElementById('season-trivia').innerText = `"${currentSeason.trivia}"`;
+
+            // Reset UI states
+            document.getElementById('episodes-list').classList.add('hidden');
+            document.getElementById('ep-arrow').classList.remove('rotate-180');
+            document.getElementById('trailer-container').style.display = 'flex';
+            document.getElementById('video-frame').classList.add('hidden');
+            document.getElementById('video-frame').innerHTML = ''; // Stop video
+        }
+
+        function renderCharacters() {
+            const grid = document.getElementById('characters-grid');
+            grid.innerHTML = currentSeason.seasonCharacters.map(char => `
+                <div class="bg-gray-900/80 border border-gray-700/50 p-4 rounded-lg hover:border-red-500 transition-all duration-300 hover:scale-105 group relative overflow-hidden shadow-lg">
+                    <div class="absolute top-0 right-0 w-16 h-16 ${char.imgColor} opacity-20 rounded-bl-full"></div>
+                    <div class="relative z-10">
+                        <h3 class="text-xl font-bold text-gray-100 group-hover:${isUpsideDown ? 'text-blue-400' : 'text-red-500'} font-serif-st tracking-wide flex items-center gap-2">
+                            ${char.name}
+                        </h3>
+                        <p class="text-gray-400 text-xs font-bold mb-3 uppercase tracking-widest bg-gray-800 inline-block px-2 py-1 rounded mt-1">${char.role}</p>
+                        <p class="text-gray-300 italic text-sm border-l-2 ${isUpsideDown ? 'border-blue-600' : 'border-red-600'} pl-3">"${char.quote}"</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderTheme() {
+            // Colors & Effects
+            const accentText = document.querySelectorAll('.accent-text');
+            const accentIcon = document.querySelectorAll('.accent-icon');
+            const footerLogo = document.getElementById('footer-logo');
+            const playBtnCircle = document.getElementById('play-btn-circle');
+            const quizBtn = document.getElementById('quiz-btn');
+            const seasonIconBox = document.getElementById('season-icon-box');
+
+            if (isUpsideDown) {
+                // UPSIDE DOWN MODE
+                body.classList.replace('bg-black', 'bg-blue-950');
+                navBar.classList.replace('bg-black/80', 'bg-blue-900/20');
+                
+                logoIcon.classList.replace('text-red-600', 'text-blue-400');
+                logoText.classList.replace('text-shadow-red', 'text-shadow-blue');
+                
+                themeBtn.className = "px-4 py-1 rounded-full border border-blue-400 bg-blue-600 text-white shadow-[0_0_15px_blue] flex items-center gap-2 text-xs font-bold tracking-wider relative z-50 transition-all";
+                themeBtnText.innerText = "ESCAPE UPSIDE DOWN";
+
+                upsideDownFx.classList.remove('hidden');
+                
+                accentText.forEach(el => el.classList.replace('text-red-500', 'text-blue-400'));
+                accentIcon.forEach(el => el.classList.replace('text-red-500', 'text-blue-500'));
+                footerLogo.classList.replace('text-red-600', 'text-blue-600');
+                footerLogo.classList.replace('text-shadow-red', 'text-shadow-blue');
+
+                playBtnCircle.className = playBtnCircle.className.replace('border-red-600 text-red-600', 'border-blue-500 text-blue-500');
+                quizBtn.className = quizBtn.className.replace('bg-red-600 hover:bg-red-700', 'bg-blue-600 hover:bg-blue-700');
+                seasonIconBox.className = seasonIconBox.className.replace('bg-red-900 shadow-red-900/50', 'bg-blue-900 shadow-blue-900/50');
+                
+                seasonTitle.style.textShadow = '0 0 30px rgba(59, 130, 246, 0.8)';
+
+            } else {
+                // NORMAL MODE
+                body.classList.replace('bg-blue-950', 'bg-black');
+                navBar.classList.replace('bg-blue-900/20', 'bg-black/80');
+
+                logoIcon.classList.replace('text-blue-400', 'text-red-600');
+                logoText.classList.replace('text-shadow-blue', 'text-shadow-red');
+
+                themeBtn.className = "px-4 py-1 rounded-full border border-red-600 text-red-500 hover:bg-red-600 hover:text-white transition-all flex items-center gap-2 text-xs font-bold tracking-wider relative z-50";
+                themeBtnText.innerText = "ENTER UPSIDE DOWN";
+
+                upsideDownFx.classList.add('hidden');
+
+                accentText.forEach(el => el.classList.replace('text-blue-400', 'text-red-500'));
+                accentIcon.forEach(el => el.classList.replace('text-blue-500', 'text-red-500'));
+                footerLogo.classList.replace('text-blue-600', 'text-red-600');
+                footerLogo.classList.replace('text-shadow-blue', 'text-shadow-red');
+
+                playBtnCircle.className = playBtnCircle.className.replace('border-blue-500 text-blue-500', 'border-red-600 text-red-600');
+                quizBtn.className = quizBtn.className.replace('bg-blue-600 hover:bg-blue-700', 'bg-red-600 hover:bg-red-700');
+                seasonIconBox.className = seasonIconBox.className.replace('bg-blue-900 shadow-blue-900/50', 'bg-red-900 shadow-red-900/50');
+                
+                seasonTitle.style.textShadow = '0 0 30px rgba(220, 38, 38, 0.6)';
+            }
+        }
+
+        // --- ACTIONS ---
+        function setSeason(id) {
+            currentSeason = seasonsData.find(s => s.id === id);
+            renderApp();
+        }
+
+        function toggleUpsideDown() {
+            body.classList.add('animate-shake');
+            setTimeout(() => {
+                isUpsideDown = !isUpsideDown;
+                renderApp();
+                body.classList.remove('animate-shake');
+            }, 500);
+        }
+
+        function toggleEpisodes() {
+            const list = document.getElementById('episodes-list');
+            const arrow = document.getElementById('ep-arrow');
+            
+            if (list.classList.contains('hidden')) {
+                list.classList.remove('hidden');
+                list.innerHTML = currentSeason.episodeList.map((ep, i) => `
+                    <li class="flex items-start gap-3 text-sm text-gray-300 border-b border-gray-800 pb-2 last:border-0">
+                        <span class="font-mono font-bold ${isUpsideDown ? 'text-blue-500' : 'text-red-600'}">0${i+1}</span>
+                        <span>${ep}</span>
+                    </li>
+                `).join('');
+                arrow.classList.add('rotate-180');
+            } else {
+                list.classList.add('hidden');
+                arrow.classList.remove('rotate-180');
+            }
+        }
+
+        function playTrailer() {
+            document.getElementById('trailer-container').style.display = 'none';
+            const frame = document.getElementById('video-frame');
+            frame.classList.remove('hidden');
+            frame.innerHTML = `
+                <iframe width="100%" height="100%" 
+                src="https://www.youtube.com/embed/${currentSeason.trailerId}?autoplay=1" 
+                frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                <button onclick="closeTrailer()" class="absolute top-4 right-4 bg-red-600 hover:bg-red-700 text-white rounded-full p-2 z-30"><i data-lucide="x" class="w-4 h-4"></i></button>
+            `;
+            lucide.createIcons();
+        }
+
+        function closeTrailer() {
+            document.getElementById('video-frame').classList.add('hidden');
+            document.getElementById('video-frame').innerHTML = '';
+            document.getElementById('trailer-container').style.display = 'flex';
+        }
+
+        // --- TRIVIA LOGIC ---
+        function openTrivia() {
+            const modal = document.getElementById('trivia-modal');
+            const optionsDiv = document.getElementById('quiz-options');
+            const resultText = document.getElementById('quiz-result');
+            
+            document.getElementById('quiz-question').innerText = currentSeason.quiz.question;
+            resultText.classList.add('hidden');
+            
+            const box = document.getElementById('trivia-box');
+            box.style.borderColor = isUpsideDown ? '#2563eb' : '#dc2626';
+
+            optionsDiv.innerHTML = currentSeason.quiz.options.map(opt => `
+                <button onclick="checkAnswer('${opt}')" class="w-full p-4 text-left rounded border border-gray-700 bg-black hover:bg-gray-800 transition-colors text-gray-300">
+                    ${opt}
+                </button>
+            `).join('');
+            
+            modal.classList.remove('hidden');
+        }
+
+        function checkAnswer(selected) {
+            const correct = currentSeason.quiz.answer;
+            const resultText = document.getElementById('quiz-result');
+            resultText.classList.remove('hidden');
+
+            if (selected === correct) {
+                resultText.innerText = "Correct! You are a true fan.";
+                resultText.className = "mt-6 text-center font-bold uppercase tracking-widest text-green-500";
+            } else {
+                resultText.innerText = "Friends don't lie... that was wrong.";
+                resultText.className = "mt-6 text-center font-bold uppercase tracking-widest text-red-500";
+            }
+        }
+
+        function closeTrivia() {
+            document.getElementById('trivia-modal').classList.add('hidden');
+        }
+
+        // --- FLASHLIGHT EFFECT ---
+        window.addEventListener('mousemove', (e) => {
+            if (isUpsideDown) {
+                flashlight.style.background = `radial-gradient(circle 250px at ${e.clientX}px ${e.clientY}px, transparent 0%, rgba(0,0,20,0.95) 100%)`;
+            }
+        });
+
+    </script>
+</body>
+</html>
